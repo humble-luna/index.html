@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Biology CBT – Heredity</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6f8;
+  margin: 0;
+  padding: 10px;
+}
+.container {
+  max-width: 800px;
+  background: #fff;
+  margin: auto;
+  padding: 15px;
+  border-radius: 8px;
+}
+h2 { text-align: center; }
+.timer {
+  text-align: center;
+  color: red;
+  font-weight: bold;
+}
+.counter { text-align: center; margin: 10px 0; }
+.question { display: none; margin-bottom: 15px; }
+.question.active { display: block; }
+.question label { display: block; margin: 8px 0; cursor: pointer; }
+button {
+  padding: 10px;
+  font-size: 16px;
+  border: none;
+  border-radius: 6px;
+  background: #007bff;
+  color: #fff;
+  cursor: pointer;
+}
+button:disabled { background: #aaa; cursor: not-allowed; }
+.nav { display: flex; gap: 10px; margin-top: 15px; }
+.correct { color: green; font-weight: bold; }
+.wrong { color: red; font-weight: bold; }
+.result-box { margin-bottom: 15px; padding: 10px; border-radius: 6px; background: #f9f9f9; }
+.print-tip {
+  margin-top: 15px;
+  font-size: 14px;
+  color: #555;
+  text-align: center;
+}
+</style>
+</head>
+<body>
+
+<div class="container" id="exam">
+  <h2>Biology CBT – Heredity</h2>
+  <div class="timer" id="timer">Time Left: 45:00</div>
+  <div class="counter" id="counter"></div>
+  <div id="questionsContainer"></div>
+
+  <div class="nav">
+    <button id="prevBtn">Previous</button>
+    <button id="nextBtn">Next</button>
+  </div>
+
+  <button style="margin-top:15px;background:#28a745" id="submitBtn">Submit Exam</button>
+</div>
+
+<div class="container" id="result" style="display:none;">
+  <div id="resultContent"></div>
+  <div class="print-tip">
+    Tip: To save your results as PDF on iPhone/Safari, tap Share → Print → Save as PDF.
+  </div>
+</div>
+
+<script>
+/* ====== QUESTIONS, OPTIONS, ANSWERS ====== */
+const questions = [
+"Heredity is the passing of __________ from parents to offspring.",
+"The unit of heredity is the:",
+"Genes are located on:",
+"The chemical that makes up genes is:",
+"Human cells normally have __________ chromosomes.",
+"A __________ allele is always expressed even if only one copy is present.",
+"A trait that appears only when both alleles are present is called __________.",
+"Tall (T) is dominant to short (t). A heterozygote is:",
+"A Punnett square is used to:",
+"Mendel used __________ plants in his experiments.",
+"A cross between two heterozygotes (Tt × Tt) produces __________ phenotypes.",
+"The physical appearance of an organism is its:",
+"The genetic makeup of an organism is called its:",
+"Sex chromosomes in humans are:",
+"A male human has __________ sex chromosomes.",
+"Females produce __________ type of gametes for sex determination.",
+"Males determine the sex of offspring because they provide __________.",
+"A __________ is a change in the DNA sequence.",
+"Down syndrome is caused by an extra __________.",
+"The study of heredity is called:",
+"In humans, blood group O is __________.",
+"Blood groups A and B show __________ inheritance.",
+"Traits controlled by genes that are on the same chromosome are said to be __________.",
+"Independent assortment occurs during __________.",
+"The allele that is not expressed is called __________.",
+"A female with one X and one Y chromosome is:",
+"In dihybrid crosses, the phenotypic ratio is typically __________.",
+"A testcross is performed between an individual with __________ genotype.",
+"The site of gene expression is the:",
+"The pairs of chromosomes that determine sex are called __________.",
+"In fruit flies, red eyes are dominant to white eyes. Crossing a red-eye fly with a white-eye fly can show:",
+"A monohybrid cross involves __________ trait(s).",
+"A dihybrid cross involves __________ trait(s).",
+"Chromosomes are visible during __________.",
+"DNA replication occurs during __________.",
+"Sex-linked traits are usually found on the __________ chromosome.",
+"The theory that traits are passed independently is:",
+"Crossing over occurs during:",
+"Gametes are formed by:",
+"A homozygous individual has __________ alleles for a trait.",
+"A heterozygous individual has __________ alleles.",
+"The backbone of DNA is made of:",
+"The pairing of bases in DNA is __________.",
+"A pedigree chart shows:",
+"Albinism is inherited as a __________ trait.",
+"Sickle-cell trait shows __________ inheritance.",
+"A normal human male has __________ chromosomes.",
+"During fertilization, __________ fuses with __________.",
+"A karyotype shows:",
+"Twins that arise from two eggs are __________."
+];
+
+const options = [
+["A. Skills","B. Traits","C. Knowledge","D. Culture"],
+["A. Chromosome","B. Cell","C. Gene","D. DNA"],
+["A. Ribosomes","B. Chromosomes","C. Mitochondria","D. Vacuoles"],
+["A. RNA","B. Protein","C. DNA","D. Lipid"],
+["A. 23","B. 46","C. 22","D. 12"],
+["A. Recessive","B. Dominant","C. Mutant","D. Silent"],
+["A. Dominant","B. Recessive","C. Co-dominant","D. Incomplete"],
+["A. TT","B. Tt","C. tt","D. tT"],
+["A. Measure DNA","B. Predict offspring traits","C. Count cells","D. Identify organs"],
+["A. Corn","B. Pea","C. Bean","D. Wheat"],
+["A. One","B. Two","C. Three","D. Four"],
+["A. Genotype","B. Phenotype","C. Gene pool","D. DNA"],
+["A. Phenotype","B. Allele","C. Genotype","D. Trait"],
+["A. XX in males","B. XY in females","C. XX in females","D. YY in males"],
+["A. XX","B. XY","C. YY","D. X"],
+["A. X","B. Y","C. XY","D. XX"],
+["A. Only X gametes","B. Only Y gametes","C. X or Y gametes","D. Both X and Y at once"],
+["A. Heredity","B. Gene","C. Mutation","D. Trait"],
+["A. Gene","B. Chromosome","C. Allele","D. Cell"],
+["A. Evolution","B. Genetics","C. Ecology","D. Anatomy"],
+["A. Dominant","B. Recessive","C. Co-dominant","D. Incomplete"],
+["A. Dominant","B. Recessive","C. Co-dominant","D. Independent"],
+["A. Linked","B. Independent","C. Dominant","D. Recessive"],
+["A. Mitosis","B. Meiosis","C. Fertilization","D. Growth"],
+["A. Dominant","B. Recessive","C. Mutant","D. Active"],
+["A. Normal","B. Turner","C. Klinefelter","D. None"],
+["A. 3:1","B. 9:3:3:1","C. 1:1:1:1","D. 2:1"],
+["A. Unknown and recessive","B. Dominant and recessive","C. Two dominants","D. Two recessives"],
+["A. Protein","B. Trait","C. Phenotype","D. Cell"],
+["A. Autosomes","B. Sex chromosomes","C. Homologues","D. Alleles"],
+["A. Incomplete dominance","B. Pure breeding","C. Dominance","D. Recessiveness"],
+["A. One","B. Two","C. Three","D. None"],
+["A. One","B. Two","C. Three","D. Four"],
+["A. Interphase","B. Metaphase","C. G1 phase","D. S phase"],
+["A. Mitosis","B. Fertilization","C. S phase","D. G2 phase"],
+["A. X","B. Y","C. 21","D. 1"],
+["A. Natural selection","B. Law of segregation","C. Law of independent assortment","D. Evolution"],
+["A. Prophase I","B. Metaphase II","C. Anaphase I","D. Telophase II"],
+["A. Mitosis","B. Meiosis","C. Fusion","D. Growth"],
+["A. Two identical","B. Two different","C. One","D. None"],
+["A. Same","B. Different","C. None","D. Extra"],
+["A. Amino acids","B. Sugars & phosphates","C. Lipids","D. Carbohydrates"],
+["A. A-T, G-C","B. A-G, T-C","C. A-C, G-T","D. None"],
+["A. Evolution","B. Family trait inheritance","C. Digestion","D. Photosynthesis"],
+["A. Dominant","B. Recessive","C. Co-dominant","D. Sex-linked"],
+["A. Simple","B. Co-dominant","C. Sex-linked","D. Recessive"],
+["A. 46 total","B. 23 total","C. 45","D. 47"],
+["A. Sperm & ovum","B. Blood & water","C. Air & water","D. Bone & muscle"],
+["A. Gene sequence","B. Chromosome number","C. DNA base","D. Cell size"],
+["A. Identical","B. Fraternal","C. Conjoined","D. None"]
+];
+
+const correct = [
+"B","C","B","C","B","B","B","B","B","B","C","B","C","C","B","A","C","C","B","B",
+"B","C","A","B","B","C","B","A","C","B","C","A","B","B","C","A","C","A","B","A",
+"B","B","A","B","B","B","A","A","B","B"
+];
+
+/* ====== RENDER ALL QUESTIONS ====== */
+const questionsContainer = document.getElementById("questionsContainer");
+const answers = {};
+let current = 0;
+
+questions.forEach((q, i) => {
+  const div = document.createElement("div");
+  div.className = "question";
+  if (i === 0) div.classList.add("active");
+
+  const qTitle = document.createElement("p");
+  qTitle.innerHTML = `<b>${q}</b>`;
+  div.appendChild(qTitle);
+
+  options[i].forEach(opt => {
+    const letter = opt.charAt(0);
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = `question${i}`;
+    input.value = letter;
+    input.addEventListener("change", () => { answers[i] = letter; });
+    label.appendChild(input);
+    label.append(" " + opt);
+    div.appendChild(label);
+  });
+
+  questionsContainer.appendChild(div);
+});
+
+/* ====== NAVIGATION ====== */
+const allQuestions = document.querySelectorAll(".question");
+document.getElementById("prevBtn").addEventListener("click", () => {
+  if (current > 0) {
+    allQuestions[current].classList.remove("active");
+    current--;
+    allQuestions[current].classList.add("active");
+  }
+});
+document.getElementById("nextBtn").addEventListener("click", () => {
+  if (current < allQuestions.length - 1) {
+    allQuestions[current].classList.remove("active");
+    current++;
+    allQuestions[current].classList.add("active");
+  }
+});
+
+/* ====== SUBMIT ====== */
+document.getElementById("submitBtn").addEventListener("click", () => {
+  document.getElementById("exam").style.display = "none";
+  document.getElementById("result").style.display = "block";
+
+  let score = 0;
+  let html = "<h2>Result</h2>";
+
+  questions.forEach((q,i)=>{
+    const user = answers[i] || "—";
+    const ok = user === correct[i];
+    if(ok) score++;
+
+    const userText = options[i].find(opt => opt.startsWith(user)) || user;
+    const correctText = options[i].find(opt => opt.startsWith(correct[i]));
+
+    html += `<div class="result-box">
+      <p><b>Q${i+1}.</b> ${q}</p>
+      <p>Your Answer: <span class="${ok?'correct':'wrong'}">${userText} ${ok?'✔':'✖'}</span></p>
+      ${ok ? "" : `<p class="correct">Correct Answer: ${correctText}</p>`}
+    </div>`;
+  });
+
+  html = `<h3 id="scoreText">Score: ${score}/${questions.length} (${Math.round(score/questions.length*100)}%)</h3>` + html;
+  document.getElementById("resultContent").innerHTML = html;
+});
+
+/* ====== TIMER ====== */
+let time = 45*60;
+setInterval(()=>{
+  let m=Math.floor(time/60), s=time%60;
+  document.getElementById("timer").innerText = `Time Left: ${m}:${s<10?'0'+s:s}`;
+  time--;
+  if(time<0) document.getElementById("submitBtn").click();
+},1000);
+</script>
+
+</body>
+</html>
